@@ -22,7 +22,7 @@ export const siteConfig = {
   defaultDescription,
   defaultOgImage,
   social: {
-    instagram: "https://www.instagram.com/leiacosmetics",
+    instagram: "https://www.instagram.com/leiacosmetics.store",
     twitter: "@LeiaCosmetics",
   },
 } as const;

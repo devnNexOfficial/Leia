@@ -170,15 +170,15 @@ function ContactPage() {
               {
                 icon: Mail,
                 label: "Email Us",
-                value: "hello@leia.pk",
-                href: "mailto:hello@leia.pk",
+                value: "leiacosmetics.pk@gmail.com",
+                href: "mailto:leiacosmetics.pk@gmail.com",
                 color: "bg-[#FFF0F5] text-[#D6336C]",
               },
               {
                 icon: Instagram,
                 label: "Instagram",
-                value: "@leia.pk",
-                href: "https://instagram.com",
+                value: "leiacosmetics.store",
+                href: "https://www.instagram.com/leiacosmetics.store",
                 color: "bg-purple-50 text-purple-600",
               },
               {
