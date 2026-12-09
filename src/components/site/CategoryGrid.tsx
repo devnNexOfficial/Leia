@@ -91,15 +91,17 @@ export function CategoryGrid() {
                       : "ring-2 ring-[#F5C6D5] ring-offset-2 ring-offset-[#FFF5F8] group-hover:ring-[#D6336C] group-hover:scale-105 shadow-md"
                   }`}
                 >
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    loading="lazy"
-                    decoding="async"
-                    width={96}
-                    height={96}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
+                  {cat.image && (
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      loading="lazy"
+                      decoding="async"
+                      width={96}
+                      height={96}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  )}
                   {/* Active overlay */}
                   {isActive && <div className="absolute inset-0 bg-[#D6336C]/20" />}
                   {/* Pulse ring on active */}

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { categories as fallbackCategories, type Category, type Product } from "@/data/catalog";
+import { type Category, type Product } from "@/data/catalog";
 import { supabase } from "@/lib/supabase";
 
 export type DatabaseProduct = {
@@ -97,18 +97,12 @@ export function mapProduct(product: DatabaseProduct): Product {
 }
 
 export function mapCategory(category: DatabaseCategory, products: Product[]): Category {
-  const fallback = fallbackCategories.find(
-    (item) => item.name.toLowerCase() === category.name.toLowerCase(),
-  );
   return {
     slug: category.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
     name: category.name,
-    blurb:
-      category.description ??
-      fallback?.blurb ??
-      `Explore our ${category.name.toLowerCase()} collection.`,
+    blurb: category.description ?? "",
     count: products.filter((product) => product.category === category.name).length,
-    image: category.image_url ?? fallback?.image ?? fallbackImage,
+    image: category.image_url ?? "",
   };
 }
 
@@ -145,60 +139,9 @@ export async function fetchSingleProduct(productId: string): Promise<Product | n
 }
 
 export function StorefrontCatalogProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<Product[]>(() => {
-    if (inMemoryProductsCache && inMemoryProductsCache.length > 0) {
-      return inMemoryProductsCache;
-    }
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem(CACHE_KEY_PRODUCTS);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            inMemoryProductsCache = parsed;
-            return parsed;
-          }
-        }
-      } catch {
-        // ignore parse error
-      }
-    }
-    return [];
-  });
-
-  const [categories, setCategories] = useState<Category[]>(() => {
-    if (inMemoryCategoriesCache && inMemoryCategoriesCache.length > 0) {
-      return inMemoryCategoriesCache;
-    }
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem(CACHE_KEY_CATEGORIES);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            inMemoryCategoriesCache = parsed;
-            return parsed;
-          }
-        }
-      } catch {
-        // ignore
-      }
-    }
-    return fallbackCategories;
-  });
-
-  const [loading, setLoading] = useState(() => {
-    if (inMemoryProductsCache && inMemoryProductsCache.length > 0) return false;
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem(CACHE_KEY_PRODUCTS);
-        if (cached && JSON.parse(cached)?.length > 0) return false;
-      } catch {
-        // ignore
-      }
-    }
-    return true;
-  });
+  const [products, setProducts] = useState<Product[]>(() => inMemoryProductsCache ?? []);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -208,8 +151,11 @@ export function StorefrontCatalogProvider({ children }: { children: ReactNode })
       !force &&
       inMemoryProductsCache &&
       inMemoryProductsCache.length > 0 &&
+      inMemoryCategoriesCache !== null &&
       Date.now() - lastFetchTimestamp < CACHE_TTL_MS
     ) {
+      setProducts(inMemoryProductsCache);
+      setCategories(inMemoryCategoriesCache);
       setLoading(false);
       return;
     }
@@ -263,28 +209,14 @@ export function StorefrontCatalogProvider({ children }: { children: ReactNode })
       inMemoryProductsCache = mappedProducts;
       lastFetchTimestamp = Date.now();
 
-      if (typeof window !== "undefined") {
-        try {
-          localStorage.setItem(CACHE_KEY_PRODUCTS, JSON.stringify(mappedProducts));
-        } catch {
-          // ignore storage quota
-        }
-      }
-
       if (categoriesResult.data && !categoriesResult.error) {
         const rawCats = categoriesResult.data as DatabaseCategory[];
         const mappedCats = rawCats.map((c) => mapCategory(c, mappedProducts));
         setCategories(mappedCats);
         inMemoryCategoriesCache = mappedCats;
-        if (typeof window !== "undefined") {
-          try {
-            localStorage.setItem(CACHE_KEY_CATEGORIES, JSON.stringify(mappedCats));
-          } catch {
-            // ignore
-          }
-        }
-      } else if (categories.length === 0) {
-        setCategories(fallbackCategories);
+      } else {
+        setCategories([]);
+        inMemoryCategoriesCache = [];
       }
 
       setError(null);
@@ -308,6 +240,13 @@ export function StorefrontCatalogProvider({ children }: { children: ReactNode })
   };
 
   useEffect(() => {
+    try {
+      localStorage.removeItem(CACHE_KEY_PRODUCTS);
+      localStorage.removeItem(CACHE_KEY_CATEGORIES);
+    } catch {
+      // Ignore unavailable localStorage.
+    }
+
     load();
 
     const client = supabase;

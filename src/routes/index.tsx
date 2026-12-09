@@ -7,7 +7,6 @@ import { PressMarquee } from "@/components/site/PressMarquee";
 import { CategoryGrid } from "@/components/site/CategoryGrid";
 import { NewArrivalsSection } from "@/components/site/NewArrivalsSection";
 import { Footer } from "@/components/site/Footer";
-import heroKylie from "@/assets/hero-kylie.webp";
 
 const ReviewsSection = lazy(() =>
   import("@/components/site/ReviewsSection").then((m) => ({ default: m.ReviewsSection })),
@@ -52,12 +51,6 @@ export const Route = createFileRoute("/")({
       },
     ],
     links: [
-      {
-        rel: "preload",
-        as: "image",
-        href: heroKylie,
-        type: "image/webp",
-      },
       { rel: "canonical", href: siteUrl },
     ],
   }),
